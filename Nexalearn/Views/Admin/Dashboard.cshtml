@@ -1,0 +1,430 @@
+@model IEnumerable<Nexalearn.Models.Course>
+@{
+    var categories = ViewBag.Categories as IEnumerable<Nexalearn.Models.Category> ?? Enumerable.Empty<Nexalearn.Models.Category>();
+}
+
+<div class="admin-dashboard mb-3">
+  <div class="d-flex align-items-center justify-content-between">
+      <h2 class="mb-0">Admin Dashboard</h2>
+      <span class="badge badge-premium">Nexalearn</span>
+  </div>
+  @if (ViewBag.Users is IEnumerable<Nexalearn.Models.User> usersAll)
+  {
+      var total = usersAll.Count();
+      var admins = usersAll.Count(u => u.Role?.RoleName == "Admin");
+      var students = usersAll.Count(u => u.Role?.RoleName == "Student");
+      <div class="row g-3 mt-2">
+          <div class="col-md-4">
+              <div class="card stats-card p-3"><div class="label">Total Users</div><div class="value">@total</div></div>
+          </div>
+          <div class="col-md-4">
+              <div class="card stats-card p-3"><div class="label">Admins</div><div class="value">@admins</div></div>
+          </div>
+          <div class="col-md-4">
+              <div class="card stats-card p-3"><div class="label">Students</div><div class="value">@students</div></div>
+          </div>
+      </div>
+  }
+</div>
+
+<div class="row">
+    <div class="col-lg-3">
+        <div class="card mb-4 sidebar-card">
+            <div class="card-header d-flex align-items-center gap-2"><i class="bi bi-speedometer2"></i> Admin Menu</div>
+            <div class="list-group list-group-flush">
+                <a class="list-group-item list-group-item-action" href="#courses">Courses</a>
+                <a class="list-group-item list-group-item-action" href="#users">Users</a>
+                <a class="list-group-item list-group-item-action" href="#categories">Categories</a>
+            </div>
+            <div class="p-3 d-grid gap-2">
+                <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalCreateCourse"><i class="bi bi-plus-circle"></i> New Course</button>
+                <button class="btn btn-outline-light btn-sm" data-bs-toggle="modal" data-bs-target="#modalCreateUser"><i class="bi bi-person-plus"></i> New User</button>
+                <button class="btn btn-outline-light btn-sm" data-bs-toggle="modal" data-bs-target="#modalCreateCategory"><i class="bi bi-tag"></i> New Category</button>
+            </div>
+        </div>
+        <div class="card" id="categories">
+            <div class="card-header d-flex justify-content-between align-items-center"><span>Categories</span><small class="text-muted">Manage</small></div>
+            <ul class="list-group list-group-flush">
+                @foreach (var cat in categories)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>@cat.Name</span>
+                        <div class="d-flex gap-2">
+                            <form asp-action="EditCategory" method="post" class="d-flex gap-2">
+                                <input type="hidden" name="id" value="@cat.CategoryId" />
+                                <input name="Name" class="form-control form-control-sm" value="@cat.Name" />
+                                <button class="btn btn-sm btn-primary" type="submit">Save</button>
+                            </form>
+                            <form asp-action="DeleteCategory" method="post">
+                                <input type="hidden" name="id" value="@cat.CategoryId" />
+                                <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                            </form>
+                        </div>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-lg-9">
+        <div class="d-flex align-items-center gap-2 mb-3">
+            <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalCreateCourse"><i class="bi bi-plus-circle"></i> Create Course</button>
+            <button class="btn btn-outline-light btn-sm" data-bs-toggle="modal" data-bs-target="#modalCreateUser"><i class="bi bi-person-plus"></i> Create User</button>
+            <button class="btn btn-outline-light btn-sm" data-bs-toggle="modal" data-bs-target="#modalCreateCategory"><i class="bi bi-tag"></i> Create Category</button>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Create User</span>
+                <small class="text-muted">Admin can add users</small>
+            </div>
+            <div class="card-body">
+                <form asp-action="CreateUser" method="post">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Name</label>
+                            <input name="Name" class="form-control" required maxlength="100" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Email</label>
+                            <input name="Email" type="email" class="form-control" required maxlength="150" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Password</label>
+                            <input name="password" type="password" class="form-control" required />
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label">Address</label>
+                            <input name="Address" class="form-control" required maxlength="200" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Postal Code</label>
+                            <input name="PostalCode" class="form-control" required maxlength="20" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Role</label>
+                            <select name="RoleId" class="form-select" required>
+                                <option value="">Select…</option>
+                                @if (ViewBag.Roles is IEnumerable<Nexalearn.Models.Role> roles)
+                                {
+                                    foreach (var r in roles)
+                                    {
+                                        <option value="@r.RoleId">@r.RoleName</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <button class="btn btn-success mt-3" type="submit">Create</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card mb-4" id="courses">
+            <div class="card-header">Create Course</div>
+            <div class="card-body">
+                <form asp-action="CreateCourse" method="post">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Name</label>
+                            <input name="Name" class="form-control" required maxlength="150" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Category</label>
+                            <select name="CategoryId" class="form-select" required>
+                                <option value="">Select...</option>
+                                @foreach (var c in categories)
+                                {
+                                    <option value="@c.CategoryId">@c.Name</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label">Image URL</label>
+                            <input name="ImageUrl" class="form-control" maxlength="300" placeholder="https://..." />
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label">Description</label>
+                            <textarea name="Description" class="form-control" rows="3" required maxlength="1000"></textarea>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Price</label>
+                            <input name="Price" type="number" step="0.01" min="0" class="form-control" required />
+                        </div>
+                    </div>
+                    <button class="btn btn-success mt-3" type="submit">Create</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Courses</span>
+                <small class="text-muted">@Model.Count() total</small>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-striped table-hover table-elevated table-sticky-head align-middle mb-0">
+                    <thead>
+                        <tr class="table-head-gradient">
+                            <th>Name</th>
+                            <th>Category</th>
+                            <th>Price</th>
+                            <th>Image URL</th>
+                            <th>Description</th>
+                            <th style="width:220px">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var course in Model)
+                        {
+                            <tr>
+                                <td>@course.Name</td>
+                                <td>@course.Category?.Name</td>
+                                <td>@course.Price.ToString("C", System.Globalization.CultureInfo.GetCultureInfo("en-US"))</td>
+                                <td class="text-truncate" style="max-width:240px">@course.ImageUrl</td>
+                                <td class="text-truncate" style="max-width:380px">@course.Description</td>
+                                <td>
+                                    <form asp-action="EditCourse" method="post" class="row g-2">
+                                        <input type="hidden" name="id" value="@course.CourseId" />
+                                        <div class="col-md-3">
+                                            <input name="Name" class="form-control form-control-sm" value="@course.Name" />
+                                        </div>
+                                        <div class="col-md-3">
+                                            <select name="CategoryId" class="form-select form-select-sm">
+                                                @foreach (var c in categories)
+                                                {
+                                                    <option value="@c.CategoryId" selected="@(course.CategoryId == c.CategoryId)">@c.Name</option>
+                                                }
+                                            </select>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <input name="Price" type="number" step="0.01" class="form-control form-control-sm" value="@course.Price" />
+                                        </div>
+                                        <div class="col-md-3">
+                                            <input name="ImageUrl" class="form-control form-control-sm" value="@course.ImageUrl" placeholder="https://..." />
+                                        </div>
+                                        <div class="col-md-2">
+                                            <input name="Description" class="form-control form-control-sm" value="@course.Description" />
+                                        </div>
+                                        <div class="col-md-2 d-flex gap-2">
+                                            <button class="btn btn-sm btn-primary" type="submit">Save</button>
+                                        </div>
+                                    </form>
+                                    <form asp-action="DeleteCourse" method="post" class="mt-1">
+                                        <input type="hidden" name="id" value="@course.CourseId" />
+                                        <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card mt-4" id="users">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Users</span>
+                <small class="text-muted">@((ViewBag.Users as IEnumerable<Nexalearn.Models.User>)?.Count() ?? 0) total</small>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-striped table-hover table-elevated table-sticky-head align-middle mb-0">
+                    <thead>
+                        <tr class="table-head-gradient">
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Address</th>
+                            <th>Postal</th>
+                            <th style="width:260px">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (ViewBag.Users is IEnumerable<Nexalearn.Models.User> users)
+                        {
+                            foreach (var u in users)
+                            {
+                                <tr>
+                                    <td>
+                                        <a class="text-decoration-none" asp-controller="Users" asp-action="Details" asp-route-id="@u.UserId">@u.Name</a>
+                                    </td>
+                                    <td>@u.Email</td>
+                                    <td>@u.Role?.RoleName</td>
+                                    <td class="text-truncate" style="max-width:240px">@u.Address</td>
+                                    <td>@u.PostalCode</td>
+                                    <td>
+                                        <form asp-action="EditUser" method="post" class="row g-2">
+                                            <input type="hidden" name="id" value="@u.UserId" />
+                                            <div class="col-md-3">
+                                                <input name="Name" class="form-control form-control-sm" value="@u.Name" />
+                                            </div>
+                                            <div class="col-md-3">
+                                                <input name="Email" type="email" class="form-control form-control-sm" value="@u.Email" />
+                                            </div>
+                                            <div class="col-md-3">
+                                                <select name="RoleId" class="form-select form-select-sm">
+                                                    @if (ViewBag.Roles is IEnumerable<Nexalearn.Models.Role> roles2)
+                                                    {
+                                                        foreach (var r in roles2)
+                                                        {
+                                                            <option value="@r.RoleId" selected="@(u.RoleId == r.RoleId)">@r.RoleName</option>
+                                                        }
+                                                    }
+                                                </select>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <input name="Address" class="form-control form-control-sm" value="@u.Address" />
+                                            </div>
+                                            <div class="col-md-2">
+                                                <input name="PostalCode" class="form-control form-control-sm" value="@u.PostalCode" />
+                                            </div>
+                                            <div class="col-md-3">
+                                                <input name="newPassword" type="password" class="form-control form-control-sm" placeholder="New password (optional)" />
+                                            </div>
+                                            <div class="col-md-3 d-flex gap-2">
+                                                <button class="btn btn-sm btn-primary" type="submit">Save</button>
+                                                <a class="btn btn-sm btn-outline-secondary" asp-controller="Users" asp-action="Details" asp-route-id="@u.UserId">Profile</a>
+                                            </div>
+                                        </form>
+                                        <form asp-action="DeleteUser" method="post" class="mt-1">
+                                            <input type="hidden" name="id" value="@u.UserId" />
+                                            <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Create Category -->
+<div class="modal fade" id="modalCreateCategory" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content modal-premium">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-tag"></i> Create Category</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form asp-action="CreateCategory" method="post">
+          <div class="mb-3">
+            <label class="form-label">Name</label>
+            <input name="Name" class="form-control" required maxlength="100" />
+          </div>
+          <div class="d-flex justify-content-end gap-2">
+            <button class="btn btn-outline-light" type="button" data-bs-dismiss="modal">Cancel</button>
+            <button class="btn btn-primary" type="submit">Add</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  </div>
+
+<!-- Modal: Create User -->
+<div class="modal fade" id="modalCreateUser" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content modal-premium">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-person-plus"></i> Create User</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form asp-action="CreateUser" method="post">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label">Name</label>
+              <input name="Name" class="form-control" required maxlength="100" />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Email</label>
+              <input name="Email" type="email" class="form-control" required maxlength="150" />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Password</label>
+              <input name="password" type="password" class="form-control" required />
+            </div>
+            <div class="col-md-5">
+              <label class="form-label">Address</label>
+              <input name="Address" class="form-control" required maxlength="200" />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Postal Code</label>
+              <input name="PostalCode" class="form-control" required maxlength="20" />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Role</label>
+              <select name="RoleId" class="form-select" required>
+                <option value="">Select…</option>
+                @if (ViewBag.Roles is IEnumerable<Nexalearn.Models.Role> roles)
+                {
+                    foreach (var r in roles)
+                    {
+                        <option value="@r.RoleId">@r.RoleName</option>
+                    }
+                }
+              </select>
+            </div>
+          </div>
+          <div class="d-flex justify-content-end gap-2 mt-3">
+            <button class="btn btn-outline-light" type="button" data-bs-dismiss="modal">Cancel</button>
+            <button class="btn btn-primary" type="submit">Create</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  </div>
+
+<!-- Modal: Create Course -->
+<div class="modal fade" id="modalCreateCourse" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content modal-premium">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-plus-circle"></i> Create Course</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form asp-action="CreateCourse" method="post">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Name</label>
+              <input name="Name" class="form-control" required maxlength="150" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Category</label>
+              <select name="CategoryId" class="form-select" required>
+                <option value="">Select...</option>
+                @foreach (var c in categories)
+                {
+                    <option value="@c.CategoryId">@c.Name</option>
+                }
+              </select>
+            </div>
+            <div class="col-md-8">
+              <label class="form-label">Image URL</label>
+              <input name="ImageUrl" class="form-control" maxlength="300" placeholder="https://..." />
+            </div>
+            <div class="col-md-8">
+              <label class="form-label">Description</label>
+              <textarea name="Description" class="form-control" rows="3" required maxlength="1000"></textarea>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Price</label>
+              <input name="Price" type="number" step="0.01" min="0" class="form-control" required />
+            </div>
+          </div>
+          <div class="d-flex justify-content-end gap-2 mt-3">
+            <button class="btn btn-outline-light" type="button" data-bs-dismiss="modal">Cancel</button>
+            <button class="btn btn-primary" type="submit">Create</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  </div>
+

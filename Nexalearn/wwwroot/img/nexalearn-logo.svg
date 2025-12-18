@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120" role="img" aria-label="Nexalearn logo">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#00E0FE"/>
+      <stop offset="100%" stop-color="#A96BFF"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="url(#g)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Draw an uppercase N: left vertical, diagonal, right vertical -->
+    <path d="M20 92 V28 L100 92 V28" opacity="0.95"/>
+    <circle cx="60" cy="60" r="44" stroke-opacity="0.35"/>
+  </g>
+</svg>

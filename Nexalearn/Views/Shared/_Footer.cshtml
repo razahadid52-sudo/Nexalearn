@@ -1,0 +1,29 @@
+<footer class="site-footer mt-auto">
+    <div class="container">
+        <div class="footer-grid">
+            <div>
+                <div class="footer-brand d-flex align-items-center gap-2">
+                    <img src="~/img/nexalearn-logo.svg" alt="Nexalearn" />
+                    <strong>Nexalearn</strong>
+                </div>
+                <p class="footer-text">University-level E‑Learning with modern, secure ASP.NET Core MVC.</p>
+            </div>
+            <div>
+                <div class="footer-title">Contact</div>
+                <ul class="footer-list">
+                    <li><i class="bi bi-envelope"></i> support@nexalearn.local</li>
+                    <li><i class="bi bi-geo"></i> Knowledge City, PK</li>
+                </ul>
+            </div>
+            <div>
+                <div class="footer-title">Quick Links</div>
+                <ul class="footer-list">
+                    <li><a asp-controller="Home" asp-action="Index">Home</a></li>
+                    <li><a asp-controller="Courses" asp-action="Index">Courses</a></li>
+                    <li><a asp-controller="Auth" asp-action="Login">Login</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">© @DateTime.Now.Year Nexalearn. All rights reserved.</div>
+    </div>
+</footer>

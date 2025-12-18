@@ -1,0 +1,88 @@
+<section class="hero container py-5 animate-fade">
+    <div class="row align-items-center justify-content-center">
+        <div class="col-lg-10 text-center">
+            <div class="hero-badge"><i class="bi bi-mortarboard"></i> Premium E‑Learning</div>
+            <h1 class="display-4 fw-bold hero-title">Master modern skills with Nexalearn</h1>
+            <p class="lead mb-4 hero-subtitle">Elegant purple–blue gradient theme. Eye‑comforting. Fast. Professional.</p>
+            <div class="d-flex justify-content-center gap-3">
+                <a class="btn btn-primary btn-lg px-4 btn-animated" asp-controller="Courses" asp-action="Index"><i class="bi bi-collection"></i> Explore Courses</a>
+                <a class="btn btn-outline-light btn-lg px-4 hover-lift" asp-controller="Auth" asp-action="Register"><i class="bi bi-person-plus"></i> Join Now</a>
+            </div>
+        </div>
+    </div>
+    <div class="row mt-5 g-4">
+        <div class="col-md-4">
+            <div class="card h-100 p-3 animate-rise">
+                <h5 class="card-title">Modern Courses</h5>
+                <p class="card-text">Curated content with clear outcomes and hands‑on projects.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 p-3 animate-rise" style="animation-delay:.07s">
+                <h5 class="card-title">Flexible Learning</h5>
+                <p class="card-text">Learn at your pace, track progress, and revisit modules anytime.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 p-3 animate-rise" style="animation-delay:.14s">
+                <h5 class="card-title">Secure Platform</h5>
+                <p class="card-text">Role‑based access with cookie auth and robust validation.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-5">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+            <h3 class="mb-0">Featured Courses</h3>
+            <a class="btn btn-outline-light btn-sm" asp-controller="Courses" asp-action="Index"><i class="bi bi-arrow-right-circle"></i> View all</a>
+        </div>
+        <div class="row g-4">
+            @if (ViewBag.Featured is IEnumerable<Nexalearn.Models.Course> featured && featured.Any())
+            {
+                foreach (var course in featured.Take(3))
+                {
+                    <div class="col-md-4">
+                        <div class="card h-100 course-card">
+                            <img src="@(string.IsNullOrWhiteSpace(course.ImageUrl) ? "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1200&q=80" : course.ImageUrl)" alt="@course.Name" class="card-img-top course-img" />
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <h5 class="card-title mb-1">@course.Name</h5>
+                                    <span class="badge badge-premium">@course.Category?.Name</span>
+                                </div>
+                                <p class="card-text mt-2">@course.Description</p>
+                            </div>
+                            <div class="card-footer d-flex justify-content-between align-items-center">
+                                <span class="fw-bold">@(course.Price > 0 ? course.Price.ToString("C", System.Globalization.CultureInfo.GetCultureInfo("en-US")) : "Free")</span>
+                                <a class="btn btn-primary btn-sm" asp-controller="Courses" asp-action="Details" asp-route-id="@course.CourseId">Details</a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="col-md-4">
+                    <div class="card h-100 p-3">
+                        <h5 class="card-title">Data Analysis with SQL</h5>
+                        <p class="card-text">Query optimization, indexing and analytics with SQL Server.</p>
+                        <a class="btn btn-primary" asp-controller="Courses" asp-action="Index">Explore</a>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100 p-3">
+                        <h5 class="card-title">Web Development Fundamentals</h5>
+                        <p class="card-text">HTML, CSS, Bootstrap and modern UI patterns.</p>
+                        <a class="btn btn-primary" asp-controller="Courses" asp-action="Index">Explore</a>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100 p-3">
+                        <h5 class="card-title">C# & ASP.NET Core</h5>
+                        <p class="card-text">MVC patterns, authentication, EF Core and deployment.</p>
+                        <a class="btn btn-primary" asp-controller="Courses" asp-action="Index">Explore</a>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>

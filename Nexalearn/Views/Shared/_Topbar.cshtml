@@ -1,0 +1,19 @@
+<div class="topbar">
+  <div class="container d-flex align-items-center justify-content-between py-1">
+    <div class="d-flex align-items-center gap-2">
+      <img src="~/img/nexalearn-logo.svg" alt="Nexalearn" class="logo-small" />
+      <span class="topbar-brand">Nexalearn</span>
+    </div>
+    <nav class="topbar-nav d-flex align-items-center">
+      <a class="topbar-link" asp-controller="Home" asp-action="Index">Home</a>
+      <a class="topbar-link" asp-controller="Courses" asp-action="Index">Courses</a>
+      @if (User?.Identity?.IsAuthenticated ?? false)
+      {
+        if (User.IsInRole("Admin"))
+        {
+          <a class="topbar-link" asp-controller="Admin" asp-action="Dashboard">Admin</a>
+        }
+      }
+    </nav>
+  </div>
+</div>
